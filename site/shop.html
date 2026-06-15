@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop — Velorex Fashion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container">
+    <div class="page-head" style="margin-bottom:36px">
+      <p class="eyebrow">The Collection</p>
+      <h1 class="display">Shop All</h1>
+      <p class="muted" id="resultCount" style="margin-top:8px"></p>
+    </div>
+
+    <div class="shop-layout">
+      <aside class="filters">
+        <div class="filter-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h4 style="margin:0">Filters</h4>
+            <button onclick="Shop.clear()" style="background:none;border:none;color:var(--gold);font-size:12px;cursor:pointer">Clear all</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <h4>Sort</h4>
+          <select class="input" id="sortSel" onchange="Shop.setSort(this.value)">
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="best">Best Selling</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <h4>Category</h4>
+          <ul id="catList"></ul>
+        </div>
+        <div class="filter-group">
+          <h4>Color</h4>
+          <div class="swatches" id="colorList"></div>
+        </div>
+        <div class="filter-group">
+          <h4>Size</h4>
+          <div class="sizes" id="sizeList"></div>
+        </div>
+        <div class="filter-group">
+          <h4>Price</h4>
+          <div class="sizes" id="priceList"></div>
+        </div>
+      </aside>
+
+      <div>
+        <div class="shop-toolbar">
+          <div class="search-box">
+            <input class="input" id="searchInput" placeholder="Search products…" oninput="Shop.setSearch(this.value)">
+          </div>
+        </div>
+        <div class="grid grid-3" id="productGrid"></div>
+        <div id="emptyState" style="display:none" class="empty-state">
+          <p class="muted">No products match your filters.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const Shop = (function () {
+      const V = window.VELOREX;
+      const state = {
+        category: V.getParam("category") || "",
+        collection: V.getParam("collection") || "",
+        sort: V.getParam("sort") || "newest",
+        search: "",
+        colors: [],
+        sizes: [],
+        price: null,
+      };
+
+      // limited-drops "collection" maps to the limited tag in this demo
+      function matches(p) {
+        if (state.category && p.category !== state.category) return false;
+        if (state.collection === "limited-drops" && !p.tags.includes("limited")) return false;
+        if (state.search && !p.name.toLowerCase().includes(state.search.toLowerCase())) return false;
+        if (state.price) { if (p.price < state.price[0] || (state.price[1] && p.price > state.price[1])) return false; }
+        return true;
+      }
+      function sortFn(a, b) {
+        switch (state.sort) {
+          case "price-asc": return a.price - b.price;
+          case "price-desc": return b.price - a.price;
+          case "best": return b.sold - a.sold;
+          case "rating": return b.rating - a.rating;
+          default: return 0;
+        }
+      }
+
+      function render() {
+        const list = V.products.filter(matches).sort(sortFn);
+        const grid = V.qs("#productGrid"), empty = V.qs("#emptyState");
+        grid.innerHTML = list.map(V.productCard).join("");
+        empty.style.display = list.length ? "none" : "flex";
+        V.qs("#resultCount").textContent = list.length + " products";
+        V.initReveal();
+        // active states
+        V.qsa("#catList button").forEach(b => b.classList.toggle("active", b.dataset.slug === state.category));
+      }
+
+      function buildFilters() {
+        V.qs("#catList").innerHTML = V.categories.map(c => `<li><button data-slug="${c.slug}" onclick="Shop.toggleCat('${c.slug}')">${c.name}</button></li>`).join("");
+        V.qs("#colorList").innerHTML = V.colors.map(c => `<button class="swatch" title="${c.name}" style="background:${c.hex}" onclick="Shop.toggleColor('${c.name}',this)"></button>`).join("");
+        V.qs("#sizeList").innerHTML = V.sizes.map(s => `<button class="size-pill" onclick="Shop.toggleSize('${s}',this)">${s}</button>`).join("");
+        const prices = [["Under ₹1500",[0,150000]],["₹1500–3000",[150000,300000]],["₹3000–5000",[300000,500000]],["₹5000+",[500000,null]]];
+        V.qs("#priceList").innerHTML = prices.map((p,i) => `<button class="size-pill" onclick="Shop.setPrice(${i},this)">${p[0]}</button>`).join("");
+        V._prices = prices;
+        V.qs("#sortSel").value = state.sort;
+      }
+
+      return {
+        init() { buildFilters(); render(); },
+        toggleCat(slug) { state.category = state.category === slug ? "" : slug; render(); },
+        toggleColor(name, el) { el.classList.toggle("active"); render(); },
+        toggleSize(s, el) { el.classList.toggle("active"); render(); },
+        setPrice(i, el) {
+          V.qsa("#priceList .size-pill").forEach(b => b.classList.remove("active"));
+          if (state.price === V._prices[i][1]) { state.price = null; }
+          else { state.price = V._prices[i][1]; el.classList.add("active"); }
+          render();
+        },
+        setSort(v) { state.sort = v; render(); },
+        setSearch(v) { state.search = v; render(); },
+        clear() {
+          state.category = ""; state.collection = ""; state.search = ""; state.price = null; state.sort = "newest";
+          V.qs("#searchInput").value = ""; V.qs("#sortSel").value = "newest";
+          V.qsa(".swatch,.size-pill").forEach(b => b.classList.remove("active"));
+          render();
+        },
+      };
+    })();
+    document.addEventListener("DOMContentLoaded", Shop.init);
+  </script>
+</body>
+</html>

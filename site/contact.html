@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Velorex Fashion</title>
+  <meta name="description" content="Get in touch with Velorex Fashion — support, wholesale, collaborations and press." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container">
+    <div class="page-head" style="margin-bottom:36px">
+      <p class="eyebrow">We're here to help</p>
+      <h1 class="display">Contact Us</h1>
+    </div>
+
+    <div class="shop-layout">
+      <form class="form-grid" onsubmit="VELOREX.contactSubmit(event)">
+        <div class="row-2">
+          <div><label class="lbl">Name</label><input class="input" required placeholder="Your name"></div>
+          <div><label class="lbl">Email</label><input class="input" type="email" required placeholder="you@email.com"></div>
+        </div>
+        <div><label class="lbl">Subject</label>
+          <select class="input"><option>Order support</option><option>Returns & refunds</option><option>Wholesale</option><option>Collaboration / Press</option><option>Other</option></select>
+        </div>
+        <div><label class="lbl">Message</label><textarea class="input" rows="6" required placeholder="How can we help?"></textarea></div>
+        <button class="btn btn-gold btn-lg" type="submit" style="justify-self:start">Send Message</button>
+      </form>
+
+      <aside class="filters">
+        <div class="info-card">
+          <h3>Customer Care</h3>
+          <p class="muted" style="font-size:14px;margin-top:10px">support@velorex.fashion</p>
+          <p class="muted" style="font-size:14px">Mon–Sat, 10am–7pm IST</p>
+        </div>
+        <div class="info-card">
+          <h3>Wholesale & Press</h3>
+          <p class="muted" style="font-size:14px;margin-top:10px">hello@velorex.fashion</p>
+        </div>
+        <div class="info-card">
+          <h3>Studio</h3>
+          <p class="muted" style="font-size:14px;margin-top:10px">Velorex Creative Ecosystem<br>Bengaluru, India</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    VELOREX.contactSubmit = function (e) {
+      e.preventDefault(); e.target.reset();
+      VELOREX.toast("Thanks — we'll get back to you within 24 hours.");
+    };
+  </script>
+</body>
+</html>

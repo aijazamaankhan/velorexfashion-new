@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Order — Velorex Fashion</title>
+  <meta name="description" content="Track your Velorex Fashion order status with your order number." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container">
+    <div class="page-head" style="margin-bottom:28px">
+      <p class="eyebrow">Order Status</p>
+      <h1 class="display">Track Your Order</h1>
+      <p class="muted" style="margin-top:10px">Enter your order number (e.g. VLX-XXXXXX) and the email used at checkout.</p>
+    </div>
+
+    <form class="form-grid" onsubmit="Track.run(event)" style="margin-bottom:32px">
+      <div class="row-2">
+        <div><label class="lbl">Order number</label><input class="input" id="orderNo" required placeholder="VLX-AB12CD"></div>
+        <div><label class="lbl">Email</label><input class="input" type="email" required placeholder="you@email.com"></div>
+      </div>
+      <button class="btn btn-gold btn-lg" type="submit" style="justify-self:start">Track Order</button>
+    </form>
+
+    <div id="result" style="display:none;max-width:560px" class="info-card"></div>
+  </main>
+
+  <div id="footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const Track = {
+      run(e) {
+        e.preventDefault();
+        const no = VELOREX.qs("#orderNo").value.trim().toUpperCase();
+        const steps = ["Order Placed", "Processing", "Printing", "Shipped", "Out for Delivery", "Delivered"];
+        // demo: deterministic progress from order number
+        const reached = (no.length % 4) + 2;
+        const box = VELOREX.qs("#result");
+        box.style.display = "block";
+        box.innerHTML = `
+          <p class="eyebrow">Order ${no || "VLX-DEMO"}</p>
+          <h3 style="margin:4px 0 18px">Estimated delivery: 3–6 business days</h3>
+          ${steps.map((s, i) => `
+            <div class="track-step ${i < reached ? "done" : ""}">
+              <span class="track-dot"></span><span style="${i < reached ? "" : "color:var(--muted)"}">${s}</span>
+            </div>${i < steps.length - 1 ? '<div class="track-line ' + (i < reached - 1 ? "done" : "") + '"></div>' : ""}`).join("")}
+          <p class="muted" style="font-size:13px;margin-top:16px">Demo tracking. In the live store this is powered by your courier &amp; fulfilment partner.</p>`;
+      },
+    };
+  </script>
+</body>
+</html>

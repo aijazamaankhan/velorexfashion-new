@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Velorex Fashion</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <!-- Login gate -->
+  <div class="admin-login" id="adminLogin" style="display:none">
+    <div class="box">
+      <p class="display" style="font-size:22px;letter-spacing:0.18em">VELOREX</p>
+      <p class="eyebrow">Admin Access</p>
+      <form onsubmit="Admin.login(event)" style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+        <input class="input" id="adminPass" type="password" placeholder="Admin password" required>
+        <button class="btn btn-gold btn-block" type="submit">Sign In</button>
+      </form>
+      <p class="muted" style="font-size:12px;margin-top:16px">Demo password: <strong style="color:var(--gold)">velorex-admin</strong></p>
+      <a href="index.html" class="muted" style="font-size:12px;display:inline-block;margin-top:12px">← Back to store</a>
+    </div>
+  </div>
+
+  <!-- Admin app -->
+  <div class="admin-body" id="adminApp" style="display:none">
+    <aside class="admin-side" id="adminSide">
+      <div class="admin-brand"><b>VELOREX</b><span>Admin</span></div>
+      <nav class="admin-nav" id="adminNav"></nav>
+      <div class="foot">
+        <a href="index.html">← View store</a>
+        <button onclick="Admin.logout()">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <div class="admin-top">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="admin-mobile-toggle" onclick="document.getElementById('adminSide').classList.toggle('open')">☰</button>
+          <h1 id="adminTitle">Dashboard</h1>
+        </div>
+        <a href="product.html" class="btn btn-outline btn-sm" target="_blank">Preview store ↗</a>
+      </div>
+      <div class="admin-content" id="adminContent"></div>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

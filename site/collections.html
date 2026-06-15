@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collections — Velorex Fashion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container">
+    <div class="page-head" style="margin-bottom:44px">
+      <p class="eyebrow">Curated</p>
+      <h1 class="display">Collections</h1>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr;gap:24px" id="colGrid"></div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const V = window.VELOREX;
+      const grid = V.qs("#colGrid");
+      grid.style.gridTemplateColumns = window.innerWidth >= 768 ? "1fr 1fr" : "1fr";
+      grid.innerHTML = V.collections.map(c => `
+        <a id="${c.slug}" href="shop.html${c.slug === 'limited-drops' ? '?collection=limited-drops' : ''}" class="bento-item reveal" style="aspect-ratio:16/10;border-radius:16px">
+          <div class="bg" style="background-image:url(https://images.unsplash.com/photo-${c.img}?auto=format&fit=crop&w=1400&q=80)"></div>
+          <div class="overlay"></div>
+          <div class="label">
+            <h3 style="font-size:30px">${c.name}</h3>
+            <p class="muted" style="max-width:380px;margin-top:6px;font-size:14px">${c.desc}</p>
+            <span style="opacity:1;margin-top:10px;display:inline-block">Shop collection →</span>
+          </div>
+        </a>`).join("");
+      V.initReveal();
+    });
+  </script>
+</body>
+</html>

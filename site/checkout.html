@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — Velorex Fashion</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container">
+    <h1 class="display" style="font-size:clamp(34px,6vw,52px);margin-bottom:28px">Checkout</h1>
+    <div id="checkoutRoot"></div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const Checkout = (function () {
+      const V = window.VELOREX;
+      let selectedAddr = null;   // id of saved address, or "new"
+      let method = "razorpay";
+      let showNewForm = false;
+
+      function coupon() {
+        const c = V.getCoupon(V.Cart.couponCode());
+        return c ? { ...c, code: c.code } : null;
+      }
+
+      function render() {
+        const items = V.Cart.items();
+        const root = V.qs("#checkoutRoot");
+        if (!items.length) {
+          root.innerHTML = `<div class="empty-state"><p class="muted">Your bag is empty.</p><a href="shop.html" class="btn btn-gold btn-lg" style="margin-top:20px">Shop Collection</a></div>`;
+          return;
+        }
+
+        const t = V.totals(V.Cart.subtotal(), coupon());
+        const addrs = V.Addresses.all();
+        if (selectedAddr === null) selectedAddr = addrs.length ? (V.Addresses.default() || addrs[0]).id : "new";
+
+        const addrCards = addrs.map((a) => `
+          <label class="info-card" style="display:block;cursor:pointer;border-color:${selectedAddr === a.id ? "var(--gold)" : "var(--border)"}">
+            <div style="display:flex;justify-content:space-between;gap:10px">
+              <div style="display:flex;gap:10px">
+                <input type="radio" name="addr" ${selectedAddr === a.id ? "checked" : ""} onchange="Checkout.pick('${a.id}')" style="margin-top:4px">
+                <div>
+                  <p style="font-weight:600">${esc(a.fullName)} ${a.isDefault ? '<span class="badge badge-gold" style="margin-left:6px">Default</span>' : ""}</p>
+                  <p class="muted" style="font-size:14px;line-height:1.6">${esc(a.line1)}${a.line2 ? ", " + esc(a.line2) : ""}, ${esc(a.city)}, ${esc(a.state)} ${esc(a.zip)} · ${esc(a.phone)}</p>
+                </div>
+              </div>
+            </div>
+          </label>`).join("");
+
+        const newFormShown = showNewForm || addrs.length === 0;
+
+        root.innerHTML = `
+          <div class="cart-layout">
+            <div style="display:flex;flex-direction:column;gap:28px">
+              ${V.Auth.isSignedIn() ? "" : `<div class="info-card"><p>Have an account? <a href="auth.html?redirect=checkout.html" style="color:var(--gold)">Sign in</a> for saved addresses &amp; order history — or continue as guest below.</p></div>`}
+
+              <section>
+                <h2 class="display" style="font-size:20px;margin-bottom:14px">Shipping Address</h2>
+                <div style="display:flex;flex-direction:column;gap:12px">${addrCards}</div>
+                ${addrs.length ? `<button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="Checkout.toggleNew()">${newFormShown ? "− Cancel new address" : "+ Add new address"}</button>` : ""}
+                <div id="newAddrWrap" style="display:${newFormShown ? "block" : "none"};margin-top:14px">
+                  <form id="addrForm" class="form-grid">
+                    <div class="row-2">
+                      <div><label class="lbl">Full name</label><input class="input" name="fullName" required></div>
+                      <div><label class="lbl">Phone</label><input class="input" name="phone" required></div>
+                    </div>
+                    <div><label class="lbl">Address line 1</label><input class="input" name="line1" required></div>
+                    <div><label class="lbl">Address line 2</label><input class="input" name="line2"></div>
+                    <div class="row-2">
+                      <div><label class="lbl">City</label><input class="input" name="city" required></div>
+                      <div><label class="lbl">State</label><input class="input" name="state" required></div>
+                    </div>
+                    <div class="row-2">
+                      <div><label class="lbl">Postal code</label><input class="input" name="zip" required></div>
+                      <div><label class="lbl">Country</label><input class="input" name="country" value="IN"></div>
+                    </div>
+                    ${V.Auth.isSignedIn() ? `<label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" name="save" checked> Save this address to my account</label>` : ""}
+                  </form>
+                </div>
+              </section>
+
+              <section>
+                <h2 class="display" style="font-size:20px;margin-bottom:14px">Payment Method</h2>
+                <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:10px">
+                  ${["razorpay:Razorpay:UPI · Cards · Netbanking", "stripe:Stripe:International cards", "cod:Cash on Delivery:Pay on arrival"].map((m) => {
+                    const [k, t1, t2] = m.split(":");
+                    return `<button class="info-card" style="text-align:left;border-color:${method === k ? "var(--gold)" : "var(--border)"}" onclick="Checkout.setMethod('${k}')">
+                      <p style="font-weight:600">${t1}</p><p class="muted" style="font-size:12px;margin-top:4px">${t2}</p></button>`;
+                  }).join("")}
+                </div>
+              </section>
+            </div>
+
+            <div class="summary">
+              <h2 class="display" style="font-size:18px">Order Review</h2>
+              <div style="margin:16px 0;display:flex;flex-direction:column;gap:10px;max-height:260px;overflow:auto">
+                ${items.map((i) => `<div style="display:flex;gap:10px;align-items:center">
+                  <div style="width:42px;height:48px;border-radius:6px;overflow:hidden;background:var(--card);flex-shrink:0"><img src="${V.imgUrl(i.img)}" style="width:100%;height:100%;object-fit:cover"></div>
+                  <div style="flex:1"><p style="font-size:13px">${esc(i.name)}</p><p class="muted" style="font-size:12px">${esc(i.variant || "")} × ${i.qty}</p></div>
+                  <span style="font-size:13px">${V.inr(i.price * i.qty)}</span>
+                </div>`).join("")}
+              </div>
+              <div class="divider"></div>
+              <div class="summary-row"><span class="muted">Subtotal</span><span>${V.inr(t.subtotal)}</span></div>
+              ${t.discount ? `<div class="summary-row"><span class="muted">Discount${V.Cart.couponCode() ? " (" + esc(V.Cart.couponCode()) + ")" : ""}</span><span style="color:var(--gold)">− ${V.inr(t.discount)}</span></div>` : ""}
+              <div class="summary-row"><span class="muted">Shipping</span><span>${t.shipping ? V.inr(t.shipping) : "Free"}</span></div>
+              <div class="summary-row"><span class="muted">Tax (GST 5%)</span><span>${V.inr(t.tax)}</span></div>
+              <div class="divider"></div>
+              <div class="summary-total"><span>Total</span><span>${V.inr(t.total)}</span></div>
+              <button class="btn btn-gold btn-block btn-lg" style="margin-top:18px" onclick="Checkout.placeOrder()">Place Order · ${V.inr(t.total)}</button>
+              <a href="cart.html" class="btn btn-ghost btn-block" style="margin-top:8px">Back to Bag</a>
+              <p class="muted" style="text-align:center;font-size:12px;margin-top:10px">Demo checkout — no real payment is taken.</p>
+            </div>
+          </div>`;
+      }
+
+      function esc(s) { return (s == null ? "" : String(s)).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+      function resolveAddress() {
+        if (selectedAddr && selectedAddr !== "new") {
+          const a = V.Addresses.all().find((x) => x.id === selectedAddr);
+          if (a) return { addr: a, ok: true };
+        }
+        // new-address form
+        const f = V.qs("#addrForm");
+        if (!f) return { ok: false };
+        if (!f.checkValidity()) { f.reportValidity(); return { ok: false };}
+        const a = { fullName: f.fullName.value, phone: f.phone.value, line1: f.line1.value, line2: f.line2.value, city: f.city.value, state: f.state.value, zip: f.zip.value, country: f.country.value || "IN" };
+        if (V.Auth.isSignedIn() && f.save && f.save.checked) V.Addresses.add({ ...a });
+        return { addr: a, ok: true };
+      }
+
+      return {
+        init() { render(); document.addEventListener("cart:change", render); },
+        pick(id) { selectedAddr = id; showNewForm = false; render(); },
+        toggleNew() { showNewForm = !showNewForm; if (showNewForm) selectedAddr = "new"; render(); },
+        setMethod(m) { method = m; render(); },
+        placeOrder() {
+          const items = V.Cart.items();
+          if (!items.length) return;
+          const r = resolveAddress();
+          if (!r.ok) return V.toast("Please complete your shipping address.");
+          const t = V.totals(V.Cart.subtotal(), coupon());
+          const order = {
+            orderNumber: "VLX-" + Date.now().toString(36).toUpperCase().slice(-6),
+            date: Date.now(),
+            status: "Processing",
+            items: items.map((i) => ({ name: i.name, variant: i.variant || "", price: i.price, qty: i.qty, img: i.img, custom: !!i.custom })),
+            totals: t,
+            coupon: V.Cart.couponCode() || null,
+            payment: method,
+            address: r.addr,
+          };
+          V.Orders.add(order);
+          V.Notifications.add({ type: "order", title: "Order placed", body: "Your order " + order.orderNumber + " is being processed.", link: "account.html#orders" });
+          V.Cart.clear();
+          location.href = "success.html?order=" + order.orderNumber;
+        },
+      };
+    })();
+    document.addEventListener("DOMContentLoaded", Checkout.init);
+  </script>
+</body>
+</html>

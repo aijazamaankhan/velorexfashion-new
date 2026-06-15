@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Velorex Fashion</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div style="width:100%;max-width:420px">
+      <div class="text-center" style="margin-bottom:24px">
+        <a href="index.html" class="logo" style="display:inline-flex;align-items:center;flex-direction:column">
+          <b class="display" style="font-size:24px;letter-spacing:0.2em">VELOREX</b>
+          <span style="font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-top:2px">Fashion</span>
+        </a>
+      </div>
+
+      <div class="panel" style="padding:28px">
+        <div style="display:flex;gap:8px;margin-bottom:22px">
+          <button class="btn btn-block" id="tabSignin" onclick="Auth.tab('signin')">Sign In</button>
+          <button class="btn btn-block" id="tabRegister" onclick="Auth.tab('register')">Register</button>
+        </div>
+
+        <!-- Sign in -->
+        <form id="formSignin" class="form-grid" onsubmit="Auth.doSignIn(event)">
+          <div><label class="lbl">Email</label><input class="input" name="email" type="email" required placeholder="you@email.com"></div>
+          <div><label class="lbl">Password</label><input class="input" name="password" type="password" required placeholder="••••••••"></div>
+          <button class="btn btn-gold btn-block" type="submit">Sign In</button>
+        </form>
+
+        <!-- Register -->
+        <form id="formRegister" class="form-grid" style="display:none" onsubmit="Auth.doRegister(event)">
+          <div><label class="lbl">Full name</label><input class="input" name="name" required placeholder="Your name"></div>
+          <div><label class="lbl">Email</label><input class="input" name="email" type="email" required placeholder="you@email.com"></div>
+          <div><label class="lbl">Password</label><input class="input" name="password" type="password" required minlength="4" placeholder="At least 4 characters"></div>
+          <button class="btn btn-gold btn-block" type="submit">Create Account</button>
+        </form>
+
+        <p class="muted" style="text-align:center;font-size:12px;margin-top:18px">
+          Demo auth — stored locally in your browser. <a href="index.html" style="color:var(--gold)">Continue as guest →</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const Auth = (function () {
+      const V = window.VELOREX;
+      const redirect = V.getParam("redirect") || "account.html";
+
+      function tab(which) {
+        const si = which === "signin";
+        V.qs("#formSignin").style.display = si ? "grid" : "none";
+        V.qs("#formRegister").style.display = si ? "none" : "grid";
+        V.qs("#tabSignin").className = "btn btn-block " + (si ? "btn-gold" : "btn-outline");
+        V.qs("#tabRegister").className = "btn btn-block " + (si ? "btn-outline" : "btn-gold");
+      }
+
+      function go() { location.href = redirect; }
+
+      return {
+        tab,
+        doSignIn(e) {
+          e.preventDefault();
+          const f = e.target;
+          try { V.Auth.signIn({ email: f.email.value.trim(), password: f.password.value }); V.toast("Welcome back."); go(); }
+          catch (err) { V.toast(err.message); }
+        },
+        doRegister(e) {
+          e.preventDefault();
+          const f = e.target;
+          try { V.Auth.register({ name: f.name.value.trim(), email: f.email.value.trim(), password: f.password.value }); V.toast("Account created."); go(); }
+          catch (err) { V.toast(err.message); }
+        },
+      };
+    })();
+
+    document.addEventListener("DOMContentLoaded", function () {
+      // already signed in? skip to destination
+      if (window.VELOREX.Auth.isSignedIn()) location.href = window.VELOREX.getParam("redirect") || "account.html";
+      Auth.tab("signin");
+    });
+  </script>
+</body>
+</html>

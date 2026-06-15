@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ — Velorex Fashion</title>
+  <meta name="description" content="Frequently asked questions about orders, shipping, returns and custom print-on-demand at Velorex Fashion." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container">
+    <div class="page-head" style="margin-bottom:36px">
+      <p class="eyebrow">Help Centre</p>
+      <h1 class="display">Frequently Asked Questions</h1>
+    </div>
+
+    <div class="accordion prose" id="faq"></div>
+
+    <div style="margin-top:40px">
+      <p class="muted">Still need help? <a href="contact.html" style="color:var(--gold)">Contact our team →</a></p>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const FAQ = [
+      ["How long does shipping take?", "Ready-made orders ship within 1–2 business days and arrive in 3–6 days across India. Custom print-on-demand items are made to order and ship in 4–7 business days."],
+      ["What is your return policy?", "Unworn ready-made items can be returned within 7 days of delivery for a refund or exchange. Custom/personalised items are non-returnable unless defective. See our Refund Policy for details."],
+      ["How does custom print-on-demand work?", "Open the Studio, pick a product, upload your artwork or add text, position it on the live mockup, then add it to your bag. Each item is printed on demand just for you."],
+      ["What printing methods do you use?", "We use DTG and DTF printing for crisp, fade-resistant prints on premium cotton, fulfilled through our print partner."],
+      ["Do you offer free shipping?", "Yes — orders above ₹2,999 ship free. Below that, a flat ₹99 shipping fee applies."],
+      ["Which payment methods are accepted?", "We accept UPI, all major cards and net banking via Razorpay, and international cards via Stripe."],
+      ["Can I track my order?", "Absolutely. Use the Track Order page with your order number, or view live status in your account."],
+      ["How do I find my size?", "Check our Size Guide for detailed measurements for every product category."],
+    ];
+    VELOREX.qs("#faq").innerHTML = FAQ.map((f, i) => `
+      <div class="acc-item">
+        <button class="acc-q" onclick="this.parentElement.classList.toggle('open')">
+          ${f[0]}<span class="plus">+</span>
+        </button>
+        <div class="acc-a"><p>${f[1]}</p></div>
+      </div>`).join("");
+  </script>
+</body>
+</html>

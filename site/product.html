@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product — Velorex Fashion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container">
+    <nav class="breadcrumb">
+      <a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <span id="bcName"></span>
+    </nav>
+    <div class="pdp" id="pdp"></div>
+
+    <!-- Reviews -->
+    <section style="margin-top:80px;border-top:1px solid var(--border);padding-top:48px">
+      <h2 class="display" style="font-size:28px;margin-bottom:8px">Reviews</h2>
+      <p class="muted" id="reviewMeta" style="margin-bottom:28px"></p>
+      <div id="reviewList" style="display:flex;flex-direction:column;gap:24px"></div>
+    </section>
+
+    <!-- Related -->
+    <section style="margin-top:80px">
+      <div class="sec-head"><div><p class="eyebrow">Editor's Pick</p><h2 class="display">You May Also Like</h2></div></div>
+      <div class="grid grid-4" id="related"></div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const V = window.VELOREX;
+      const slug = V.getParam("slug");
+      const p = V.products.find(x => x.slug === slug) || V.products[0];
+      const state = { color: V.colors[0].name, size: "", img: 0 };
+
+      document.title = p.name + " — Velorex Fashion";
+      V.qs("#bcName").textContent = p.name;
+
+      const discount = p.compareAt ? Math.round((p.compareAt - p.price) / p.compareAt * 100) : 0;
+
+      function render() {
+        const thumbs = p.imgs.map((id, i) =>
+          `<button class="${i === state.img ? "active" : ""}" onclick="PDP.setImg(${i})"><img src="${V.imgUrl(id)}" alt=""></button>`).join("");
+        const colors = V.colors.slice(0, 4).map(c =>
+          `<button class="swatch ${state.color === c.name ? "active" : ""}" title="${c.name}" style="background:${c.hex}" onclick="PDP.setColor('${c.name}')"></button>`).join("");
+        const sizes = V.sizes.map(s =>
+          `<button class="size-pill ${state.size === s ? "active" : ""}" onclick="PDP.setSize('${s}')">${s}</button>`).join("");
+
+        V.qs("#pdp").innerHTML = `
+          <div class="gallery">
+            <div class="main"><img src="${V.imgUrl(p.imgs[state.img])}" alt="${p.name}"></div>
+            <div class="thumbs">${thumbs}</div>
+          </div>
+          <div>
+            ${p.compareAt ? `<span class="badge badge-red" style="margin-bottom:12px">Save ${V.inr(p.compareAt - p.price)}</span>` : ""}
+            <h1 class="display">${p.name}</h1>
+            <p class="muted" style="margin-top:8px">★ ${p.rating.toFixed(1)} · ${p.reviews} reviews</p>
+            <div class="price-row"><span class="now">${V.inr(p.price)}</span>${p.compareAt ? `<span class="was">${V.inr(p.compareAt)}</span>` : ""}</div>
+            <p class="muted" style="margin-top:20px;font-size:14px;line-height:1.7">${p.name}. Premium streetwear crafted by Velorex Fashion — heavyweight fabric, refined fit, designed to wear the culture.</p>
+            <div style="margin-top:28px">
+              <p class="opt-label">Color: <span style="color:#fff">${state.color}</span></p>
+              <div class="swatches">${colors}</div>
+            </div>
+            <div style="margin-top:24px">
+              <div style="display:flex;justify-content:space-between"><p class="opt-label">Size</p><button style="background:none;border:none;color:var(--gold);font-size:12px;cursor:pointer">Size guide</button></div>
+              <div class="sizes">${sizes}</div>
+            </div>
+            <p class="stock" style="margin-top:22px">● In stock</p>
+            <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
+              <button class="btn btn-outline btn-lg" style="flex:1" onclick="PDP.add(false)">${V.ICON.bag} Add to Bag</button>
+              <button class="btn btn-gold btn-lg" style="flex:1" onclick="PDP.add(true)">Buy Now</button>
+            </div>
+          </div>`;
+      }
+
+      window.PDP = {
+        setImg(i) { state.img = i; render(); },
+        setColor(c) { state.color = c; render(); },
+        setSize(s) { state.size = s; render(); },
+        add(buyNow) {
+          if (!state.size) return V.toast("Select a size first.");
+          V.Cart.add({
+            id: p.id + "-" + state.color + "-" + state.size,
+            slug: p.slug, name: p.name, variant: state.color + " / " + state.size,
+            price: p.price, img: p.imgs[0], qty: 1,
+          });
+          V.toast("Added to bag.");
+          if (buyNow) location.href = "cart.html";
+        },
+      };
+
+      // reviews (sample)
+      V.qs("#reviewMeta").textContent = "★ " + p.rating.toFixed(1) + " from " + p.reviews + " reviews";
+      const sample = [
+        { n: "Arjun M.", r: 5, t: "Incredible quality", b: "Heavyweight and premium. Fits exactly as expected." },
+        { n: "Verified Buyer", r: 5, t: "Worth every rupee", b: "The fabric feels luxurious. Will buy again." },
+        { n: "Riya S.", r: 4, t: "Love the fit", b: "Oversized but clean. Shipping was quick." },
+      ];
+      V.qs("#reviewList").innerHTML = sample.map(rv => `
+        <div style="border-bottom:1px solid var(--border);padding-bottom:20px">
+          <div style="color:var(--gold);letter-spacing:2px">${"★".repeat(rv.r)}${"☆".repeat(5 - rv.r)} <span style="color:#fff;margin-left:8px;font-size:14px">${rv.n}</span></div>
+          <p style="font-weight:500;margin-top:8px">${rv.t}</p>
+          <p class="muted" style="font-size:14px;margin-top:4px">${rv.b}</p>
+        </div>`).join("");
+
+      // related
+      const related = V.products.filter(x => x.id !== p.id && x.category === p.category)
+        .concat(V.products.filter(x => x.id !== p.id)).slice(0, 4);
+      V.qs("#related").innerHTML = related.map(V.productCard).join("");
+
+      render();
+      V.initReveal();
+    });
+  </script>
+</body>
+</html>

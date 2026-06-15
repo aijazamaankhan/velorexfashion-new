@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velorex Fashion — Wear The Culture</title>
+  <meta name="description" content="Premium Apparel • Print On Demand • Limited Drops. Luxury streetwear from the Velorex creative ecosystem." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="glow"></div><div class="grid"></div><div class="fade"></div>
+    </div>
+    <div class="container">
+      <p class="eyebrow reveal">The Velorex Ecosystem</p>
+      <h1 class="display reveal">VELOREX<br><span class="gold-text">FASHION</span></h1>
+      <p class="hero-sub reveal">Wear The Culture</p>
+      <p class="hero-meta reveal">Premium Apparel • Print On Demand • Limited Drops</p>
+      <div class="hero-cta reveal">
+        <a href="shop.html" class="btn btn-gold btn-lg">Shop Collection</a>
+        <a href="studio.html" class="btn btn-outline btn-lg">Customize Your Style</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED COLLECTIONS -->
+  <section class="section container">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">Curated</p><h2 class="display">Featured Collections</h2></div>
+      <a href="collections.html" class="view-all">View all →</a>
+    </div>
+    <div class="bento" id="bento"></div>
+  </section>
+
+  <!-- NEW ARRIVALS -->
+  <section class="section container">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">Just Dropped</p><h2 class="display">New Arrivals</h2></div>
+      <a href="shop.html?sort=newest" class="view-all">View all →</a>
+    </div>
+    <div class="grid grid-4" id="newArrivals"></div>
+  </section>
+
+  <!-- BEST SELLERS -->
+  <section class="section container">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">Most Wanted</p><h2 class="display">Best Sellers</h2></div>
+      <a href="shop.html?sort=best" class="view-all">View all →</a>
+    </div>
+    <div class="grid grid-4" id="bestSellers"></div>
+  </section>
+
+  <!-- ECOSYSTEM -->
+  <section class="ecosystem section" id="ecosystem">
+    <div class="container">
+      <div class="text-center reveal" style="margin-bottom:48px">
+        <p class="eyebrow">One Creative World</p>
+        <h2 class="display" style="font-size:clamp(28px,4vw,48px)">The Velorex Ecosystem</h2>
+        <p class="muted" style="max-width:560px;margin:14px auto 0">Three brands, one vision. Design, music and fashion converge into a single cultural movement.</p>
+      </div>
+      <div class="eco-grid">
+        <div class="eco-card reveal"><div><span class="lbl">Creative Studio</span><h3>Velorex Design</h3><p>Brand systems, art direction & visual identity.</p></div><span class="link">Visit →</span></div>
+        <div class="eco-card reveal"><div><span class="lbl">Music & Culture</span><h3>Velorex Music</h3><p>Sound, releases & cultural collaborations.</p></div><span class="link">Visit →</span></div>
+        <div class="eco-card primary reveal"><div><span class="lbl">Fashion Brand</span><h3>Velorex Fashion</h3><p>Premium apparel & print-on-demand streetwear.</p></div><span class="link">You are here</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section class="section container">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">Editor's Pick</p><h2 class="display">Featured Products</h2></div>
+      <a href="shop.html" class="view-all">View all →</a>
+    </div>
+    <div class="grid grid-4" id="featured"></div>
+  </section>
+
+  <!-- CUSTOMIZE CTA -->
+  <section class="section container">
+    <div class="cta-band reveal">
+      <div class="glow"></div>
+      <div style="position:relative;max-width:560px">
+        <p class="eyebrow">Print On Demand Studio</p>
+        <h2 class="display">Design It Your Way</h2>
+        <p class="muted" style="margin-top:18px">Upload your artwork, add text, position your design, and preview it in real time on premium apparel. Your style, your culture — made to order.</p>
+        <a href="studio.html" class="btn btn-gold btn-lg" style="margin-top:28px">Open the Studio</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITED DROPS -->
+  <section class="section container">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">While Stocks Last</p><h2 class="display">Limited Drops</h2></div>
+      <a href="shop.html?collection=limited-drops" class="view-all">View all →</a>
+    </div>
+    <div class="grid grid-4" id="drops"></div>
+  </section>
+
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    (function () {
+      const V = window.VELOREX;
+      const P = V.products;
+      const fill = (id, list) => { const el = V.qs("#" + id); if (el) el.innerHTML = list.map(V.productCard).join(""); };
+
+      // bento collections
+      const spans = ["bento-tall bento-wide", "", "", "bento-wide", ""];
+      V.qs("#bento").innerHTML = V.collections.map((c, i) => `
+        <a href="collections.html#${c.slug}" class="bento-item ${spans[i] || ""} reveal">
+          <div class="bg" style="background-image:url(https://images.unsplash.com/photo-${c.img}?auto=format&fit=crop&w=1100&q=80)"></div>
+          <div class="overlay"></div>
+          <div class="label"><h3>${c.name.replace(" Collection","")}</h3><span>Explore →</span></div>
+        </a>`).join("");
+
+      fill("newArrivals", P.filter(p => p.tags.includes("new")).concat(P).slice(0, 4));
+      fill("bestSellers", P.filter(p => p.tags.includes("best")).slice(0, 4));
+      fill("featured", P.filter(p => p.tags.includes("featured")).slice(0, 4));
+      fill("drops", P.filter(p => p.tags.includes("limited")).concat(P).slice(0, 4));
+
+      V.initReveal();
+    })();
+  </script>
+</body>
+</html>

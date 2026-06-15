@@ -1,0 +1,17 @@
+{
+  "name": "Velorex Fashion",
+  "short_name": "Velorex",
+  "description": "Premium luxury streetwear — Wear The Culture.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0f1320",
+  "theme_color": "#0f1320",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

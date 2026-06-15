@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Bag — Velorex Fashion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container">
+    <h1 class="display" style="font-size:clamp(34px,6vw,52px);margin-bottom:36px">Your Bag</h1>
+    <div id="cartRoot"></div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const CartPage = (function () {
+      const V = window.VELOREX;
+      // restore a previously applied coupon
+      let coupon = (function () { const c = V.getCoupon(V.Cart.couponCode()); return c ? { ...c, code: c.code } : null; })();
+
+      function render() {
+        const items = V.Cart.items();
+        const root = V.qs("#cartRoot");
+
+        if (!items.length) {
+          root.innerHTML = `
+            <div class="empty-state">
+              ${V.ICON.bag.replace('class="ic"','class="ic" style="width:56px;height:56px;color:var(--muted)"')}
+              <h2 class="display" style="font-size:28px;margin-top:20px">Your bag is empty</h2>
+              <p class="muted" style="margin-top:8px">Discover premium pieces and limited drops.</p>
+              <a href="shop.html" class="btn btn-gold btn-lg" style="margin-top:28px">Shop Collection</a>
+            </div>`;
+          return;
+        }
+
+        const t = V.totals(V.Cart.subtotal(), coupon);
+        const rows = items.map(i => `
+          <div class="cart-item">
+            <div class="img"><img src="${V.imgUrl(i.img)}" alt="${i.name}"></div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+              <div style="display:flex;justify-content:space-between;gap:12px">
+                <div>
+                  <h3 style="font-size:15px;font-weight:500">${i.name}</h3>
+                  ${i.variant ? `<p class="muted" style="font-size:13px">${i.variant}</p>` : ""}
+                  ${i.custom ? `<p style="color:var(--gold);font-size:12px">Custom Design</p>` : ""}
+                </div>
+                <button onclick="CartPage.remove('${i.id}')" style="background:none;border:none;color:var(--muted);cursor:pointer">✕</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div class="qty">
+                  <button onclick="CartPage.qty('${i.id}',${i.qty - 1})">−</button>
+                  <span>${i.qty}</span>
+                  <button onclick="CartPage.qty('${i.id}',${i.qty + 1})">+</button>
+                </div>
+                <span style="font-weight:600">${V.inr(i.price * i.qty)}</span>
+              </div>
+            </div>
+          </div>`).join("");
+
+        root.innerHTML = `
+          <div class="cart-layout">
+            <div style="display:flex;flex-direction:column;gap:24px">${rows}</div>
+            <div class="summary">
+              <h2 class="display" style="font-size:18px">Order Summary</h2>
+              <div style="display:flex;gap:8px;margin-top:18px">
+                <input class="input" id="promo" placeholder="Promo code" value="${coupon ? coupon.code : ""}">
+                <button class="btn btn-outline" onclick="CartPage.applyCoupon()">Apply</button>
+              </div>
+              <p class="muted" style="font-size:12px;margin-top:8px">Try WELCOME10 · FREESHIP · VELOREX500</p>
+              <div class="divider"></div>
+              <div class="summary-row"><span class="muted">Subtotal</span><span>${V.inr(t.subtotal)}</span></div>
+              ${t.discount ? `<div class="summary-row"><span class="muted">Discount</span><span style="color:var(--gold)">− ${V.inr(t.discount)}</span></div>` : ""}
+              <div class="summary-row"><span class="muted">Shipping</span><span>${t.shipping ? V.inr(t.shipping) : "Free"}</span></div>
+              <div class="summary-row"><span class="muted">Tax (GST 5%)</span><span>${V.inr(t.tax)}</span></div>
+              <div class="divider"></div>
+              <div class="summary-total"><span>Total</span><span>${V.inr(t.total)}</span></div>
+              <a href="checkout.html" class="btn btn-gold btn-block btn-lg" style="margin-top:20px">Proceed to Checkout · ${V.inr(t.total)}</a>
+              <a href="shop.html" class="btn btn-ghost btn-block" style="margin-top:8px">Continue Shopping</a>
+              <p class="muted" style="text-align:center;font-size:12px;margin-top:12px">Secured · demo checkout</p>
+            </div>
+          </div>`;
+      }
+
+      return {
+        init() { render(); document.addEventListener("cart:change", render); },
+        qty(id, q) { V.Cart.setQty(id, q); render(); },
+        remove(id) { V.Cart.remove(id); render(); },
+        applyCoupon() {
+          const code = (V.qs("#promo").value || "").toUpperCase().trim();
+          const c = V.getCoupon(code);
+          if (!c) { coupon = null; V.Cart.setCoupon(null); return V.toast("Invalid coupon code."); }
+          coupon = { ...c, code: c.code }; V.Cart.setCoupon(c.code); V.toast("Coupon applied — " + (c.label || c.code)); render();
+        },
+      };
+    })();
+    document.addEventListener("DOMContentLoaded", CartPage.init);
+  </script>
+</body>
+</html>

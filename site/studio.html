@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Studio — Velorex Fashion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="page container" style="max-width:1600px">
+    <div class="page-head" style="margin-bottom:28px">
+      <p class="eyebrow">Print On Demand</p>
+      <h1 class="display" style="font-size:clamp(34px,5vw,48px)">Design Studio</h1>
+      <p class="muted" style="max-width:620px;margin-top:10px">Upload your artwork, add text, and position your design. Preview it live on premium apparel, then save it or add it straight to your bag.</p>
+    </div>
+
+    <div class="studio-grid">
+      <!-- LEFT -->
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="panel">
+          <h3>Product</h3>
+          <div class="tool-grid" id="prodBtns"></div>
+        </div>
+        <div class="panel">
+          <h3>Garment Color</h3>
+          <div class="swatches" id="colorBtns"></div>
+        </div>
+        <div class="panel">
+          <h3>Add Elements</h3>
+          <div class="tool-grid">
+            <button class="tool-btn" onclick="Studio.addText()">＋ Text</button>
+            <button class="tool-btn" onclick="document.getElementById('fileInput').click()">＋ Image</button>
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/svg+xml" hidden onchange="Studio.addImage(this)">
+          </div>
+          <p class="muted" style="font-size:12px;margin-top:12px">PNG, JPG or SVG · up to 10MB · 300 DPI recommended.</p>
+        </div>
+      </div>
+
+      <!-- CENTER -->
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="placement-tabs" id="placeTabs"></div>
+        <div class="canvas-wrap">
+          <div class="garment" id="garment">
+            <img id="mockupImg" class="mockup" alt="Qikink product mockup" />
+            <span class="placement-badge" id="placementLabel">Front</span>
+            <div class="print-area" id="printArea"></div>
+          </div>
+          <p class="muted" style="text-align:center;font-size:12px;margin-top:12px">Live mockups by <a href="https://qikink.com" target="_blank" rel="noopener" style="color:var(--gold)">Qikink</a></p>
+        </div>
+        <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+          <div>
+            <p class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:0.15em">Est. price</p>
+            <p class="display" style="font-size:26px" id="estPrice">₹1,899</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline" onclick="Studio.save()">Save</button>
+            <button class="btn btn-gold" onclick="Studio.addToCart()">Add to Bag</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="panel">
+          <h3>Design Name</h3>
+          <input class="input" value="Untitled Design" oninput="Studio.setName(this.value)">
+        </div>
+        <div class="panel">
+          <h3>Properties</h3>
+          <div id="props"></div>
+        </div>
+        <div class="panel">
+          <h3>Layers</h3>
+          <div id="layerList"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/studio.js"></script>
+</body>
+</html>
